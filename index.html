@@ -1238,24 +1238,10 @@ function moveMonth(amount) {
 
 document.getElementById("prev").addEventListener("click", () => {
   moveMonth(-1);
-
-  requestAnimationFrame(() => {
-    document.querySelector(".summary").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  });
 });
 
 document.getElementById("next").addEventListener("click", () => {
   moveMonth(1);
-
-  requestAnimationFrame(() => {
-    document.querySelector(".summary").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  });
 });
 
 document.querySelectorAll(".tab").forEach(b => {

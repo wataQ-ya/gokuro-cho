@@ -1313,13 +1313,27 @@ function exportData() {
     { type: "application/json" }
   );
 
-  const file = new File(
-    [blob],
-    "お勤めごくろう帳_バックアップ.json",
-    { type: "application/json" }
-  );
+  const fileName = "お勤めごくろう帳_バックアップ.json";
 
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  const isAppleMobile =
+    /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  // iPhone・iPadは共有画面を使用
+  if (
+    isAppleMobile &&
+    navigator.canShare &&
+    navigator.canShare({
+      files: [
+        new File([blob], fileName, {
+          type: "application/json"
+        })
+      ]
+    })
+  ) {
+    const file = new File([blob], fileName, {
+      type: "application/json"
+    });
+
     navigator.share({
       files: [file]
     }).catch(error => {
@@ -1327,15 +1341,24 @@ function exportData() {
         alert("保存できませんでした。");
       }
     });
-  } else {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
   }
+
+  // Android・PCは直接ダウンロード
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = fileName;
+
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 10000);
 }
 
 function importData() {

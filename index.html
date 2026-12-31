@@ -522,6 +522,86 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+    /* 年月選択の小窓 */
+.month-nav {
+  position: relative;
+}
+
+.month-title {
+  border: none;
+  background: transparent;
+  color: #354B37;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.month-picker {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 14px;
+  background: #FAF9F5;
+  border: 1px solid #D8D3C6;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  z-index: 100;
+}
+
+.month-picker.open {
+  display: block;
+}
+
+.picker-year {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 14px;
+}
+
+.picker-year strong {
+  font-size: 17px;
+  color: #354B37;
+  min-width: 65px;
+  text-align: center;
+}
+
+.picker-year button {
+  border: none;
+  background: transparent;
+  color: #354B37;
+  font-size: 25px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+
+.picker-months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.picker-months button {
+  border: 1px solid #D8D3C6;
+  border-radius: 7px;
+  background: #FAF9F5;
+  color: #354B37;
+  padding: 10px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.picker-months button.selected {
+  background: #354B37;
+  color: white;
+  border-color: #354B37;
+}
 </style>
 </head>
 
@@ -550,11 +630,36 @@ input[type="number"] {
     </div>
   </section>
 
-  <div class="month-nav">
-    <button class="nav-btn" id="prev">前月</button>
-    <strong class="month-title" id="monthTitle"></strong>
-    <button class="nav-btn" id="next">翌月</button>
+<div class="month-nav">
+  <button class="nav-btn" id="prev">前月</button>
+
+  <button class="month-title" id="monthTitle" type="button"></button>
+
+  <button class="nav-btn" id="next">翌月</button>
+
+  <div class="month-picker" id="monthPicker">
+    <div class="picker-year">
+      <button type="button" id="pickerPrevYear">‹</button>
+      <strong id="pickerYear"></strong>
+      <button type="button" id="pickerNextYear">›</button>
+    </div>
+
+    <div class="picker-months">
+      <button type="button" data-month="0">1月</button>
+      <button type="button" data-month="1">2月</button>
+      <button type="button" data-month="2">3月</button>
+      <button type="button" data-month="3">4月</button>
+      <button type="button" data-month="4">5月</button>
+      <button type="button" data-month="5">6月</button>
+      <button type="button" data-month="6">7月</button>
+      <button type="button" data-month="7">8月</button>
+      <button type="button" data-month="8">9月</button>
+      <button type="button" data-month="9">10月</button>
+      <button type="button" data-month="10">11月</button>
+      <button type="button" data-month="11">12月</button>
+    </div>
   </div>
+</div>
 
   <div class="calendar" id="calendar"></div>
 
@@ -661,6 +766,7 @@ try {
 const today = new Date();
 let year = today.getFullYear();
 let month = today.getMonth();
+let pickerYear = year;
 let selected = `${year}-${String(month + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 let period = "午前";
 
@@ -1245,6 +1351,75 @@ function moveMonth(amount) {
   period = "午前";
   render();
 }
+    // 年月選択を開く
+function openMonthPicker() {
+  pickerYear = year;
+  renderMonthPicker();
+  document.getElementById("monthPicker").classList.add("open");
+}
+
+// 年月選択の表示を更新
+function renderMonthPicker() {
+  document.getElementById("pickerYear").textContent = pickerYear + "年";
+
+  document.querySelectorAll(".picker-months button").forEach(button => {
+    const buttonMonth = Number(button.dataset.month);
+
+    button.classList.toggle(
+      "selected",
+      pickerYear === year && buttonMonth === month
+    );
+  });
+}
+
+// 年を変更
+document.getElementById("pickerPrevYear").addEventListener("click", () => {
+  pickerYear--;
+  renderMonthPicker();
+});
+
+document.getElementById("pickerNextYear").addEventListener("click", () => {
+  pickerYear++;
+  renderMonthPicker();
+});
+
+// 月を選択
+document.querySelectorAll(".picker-months button").forEach(button => {
+  button.addEventListener("click", () => {
+    year = pickerYear;
+    month = Number(button.dataset.month);
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const day = firstDay === 0 ? 2 : 1;
+
+    selected = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    period = "午前";
+
+    document.getElementById("monthPicker").classList.remove("open");
+    render();
+  });
+});
+
+// 月表示をタップして小窓を開く
+document.getElementById("monthTitle").addEventListener("click", () => {
+  const picker = document.getElementById("monthPicker");
+
+  if (picker.classList.contains("open")) {
+    picker.classList.remove("open");
+  } else {
+    openMonthPicker();
+  }
+});
+
+// 小窓の外をタップしたら閉じる
+document.addEventListener("click", event => {
+  const picker = document.getElementById("monthPicker");
+  const title = document.getElementById("monthTitle");
+
+  if (!picker.contains(event.target) && !title.contains(event.target)) {
+    picker.classList.remove("open");
+  }
+});
 
 document.getElementById("prev").addEventListener("click", () => {
   moveMonth(-1);

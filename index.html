@@ -511,7 +511,17 @@ padding-bottom: 0px;
   align-items: center;
   justify-content: center;
 }
+/* 数値入力欄の上下ボタンを非表示 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
 </style>
 </head>
 

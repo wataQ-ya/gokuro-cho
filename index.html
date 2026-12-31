@@ -469,23 +469,44 @@ padding-bottom: 0px;
   top: 5px;
 }
 
+.backup-section {
+  margin-top: 12px;
+  border-top: 1px solid #C9C4B5;
+  padding-top: 10px;
+}
+
+.backup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.backup-title {
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 .data-buttons {
   display: flex;
-  width: 100%;
-  max-width: 566px;
-  gap: 8px;
-  margin: 12px auto 0;
-  margin-bottom: 0;
+  gap: 7px;
+  margin: 0;
+  width: auto;
+  max-width: none;
+  flex-shrink: 0;
 }
 
 .data-buttons button {
-  flex: 1;
+  flex: initial;
   font: inherit;
-  color: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  color: #354B37;
   background: #EAECE4;
   border: 1px solid #E2DED3;
-  border-radius: 10px;
-  padding: 0 8px;
+  border-radius: 7px;
+  padding: 0 11px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -585,7 +606,16 @@ padding-bottom: 0px;
 
     </div>
   </details>
-
+<div class="backup-section">
+  <div class="backup-row">
+    <div class="backup-title">データのバックアップ</div>
+    <div class="data-buttons">
+      <button onclick="exportData()">保存</button>
+      <button onclick="importData()">読み込み</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
 </div>
 
 <script>
@@ -1269,11 +1299,7 @@ document.getElementById("transportFee").value =
 render();
 </script>
 
-<div class="data-buttons">
-  <button onclick="exportData()">データを保存</button>
-  <button onclick="importData()">データを読込</button>
-  <input type="file" id="importFile" accept=".json,application/json" hidden>
-</div>
+
 
 <script>
 function exportData() {
